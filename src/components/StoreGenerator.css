@@ -1,0 +1,38 @@
+
+
+.main {
+    display:grid;
+    grid-template-areas:
+      "left  center  right";
+    grid-template-columns:10% 80% 10%;
+}
+
+.left {
+    grid-area: left;
+    background-color: lightgray;
+}
+
+.center {
+    text-align: center;
+    grid-area: center;
+    background-color: gray;
+}
+
+.right {
+    grid-area: right;
+    background-color: lightgray;
+}
+
+.magicItemClass-show {
+    display:block;
+}
+.magicItemClass-hide {
+    display: none;
+}
+
+.centeredTable {
+    margin: auto;
+    width: 60%;
+    border: 1px solid lightgray;
+}
+
