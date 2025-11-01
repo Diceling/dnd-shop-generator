@@ -8,6 +8,7 @@ import {MultiSelect} from "primereact/multiselect";
 import {Checkbox} from "primereact/checkbox";
 import TieredSelector from "./TieredSelector";
 import {JSONTree} from "react-json-tree";
+import NewTieredSelector from "./NewTieredSelector";
 
 
 const rarities = ["Common", "Uncommon", "Rare", "Very Rare", "Legendary"]
@@ -28,7 +29,8 @@ const equipmentCategories = {
         "Martial Ranged Weapons": "Martial Ranged Weapons",
         "Simple Melee Weapons": "Simple Melee Weapons",
         "Simple Ranged Weapons": "Simple Ranged Weapons",
-        "Ammunition": "Ammunition"
+        "Ammunition": "Ammunition",
+        "Test": ["A", "B", "C"]
     },
     "Armor": {
         "Shield": "Shield",
@@ -74,13 +76,13 @@ function translateDataForMultiSelect(data) {
         let hasChildren = data !== null
         console.log("CB: " + value)
         let retVal = {value, hasChildren, state: 'unchecked'}
-        if(hasChildren) {
+        if (hasChildren) {
             let children = []
-            for(const childKey of Object.keys(data)) {
-                if(typeof data[childKey] === 'string' || data[childKey] instanceof String) {
+            for (const childKey of Object.keys(data)) {
+                if (typeof data[childKey] === 'string' || data[childKey] instanceof String) {
                     let childObj = createObject(data[childKey])
                     children.push(childObj)
-                } else if(typeof data[childKey] === 'object' || data[childKey] instanceof Object) {
+                } else if (typeof data[childKey] === 'object' || data[childKey] instanceof Object) {
                     let childObj = createObject(childKey, data[childKey])
                     children.push(childObj)
                 }
@@ -93,13 +95,13 @@ function translateDataForMultiSelect(data) {
     }
 
 
-    for(const key of Object.keys(data)) {
+    for (const key of Object.keys(data)) {
         console.log("Root: " + key)
         let obj = {}
-        if(typeof data[key] === 'string' || data[key] instanceof String) {
+        if (typeof data[key] === 'string' || data[key] instanceof String) {
             obj = createObject(data[key])
 
-        } else if(typeof data[key] === 'object' || data[key] instanceof Object) {
+        } else if (typeof data[key] === 'object' || data[key] instanceof Object) {
             obj = createObject(key, data[key])
         }
         newData.push(obj)
@@ -129,7 +131,6 @@ function StoreGenerator() {
     let [highRarity, setHighRarity] = useState(-1);
     let [stockQuantity, setStockQuantity] = useState(-1);
     let [magicItemSources, setMagicItemSources] = useState([]);
-    let [eqCats, setEqCats] = useState([]);
     let [allowMagicItems, setAllowMagicItems] = useState(false);
     let [limitedQuantity, setLimitedQuantiy] = useState(false);
     let [shopInventory, setShopInventory] = useState([]);
@@ -146,10 +147,6 @@ function StoreGenerator() {
         return item.rarityLevel >= raritiesNrs[lowRarity] && item.rarityLevel <= raritiesNrs[highRarity];
     })
 
-    let allowedEq = equipment.filter((e) => {
-        return eqCats.includes(e.category)
-    })
-
     let magicItemClass = allowMagicItems ? "magicItemClass-show" : "magicItemClass-hide"
 
 
@@ -163,7 +160,7 @@ function StoreGenerator() {
         console.log(nrOfItems)
 
         let allowedEquipment = equipment.filter((item) => {
-            return eqCats.includes(item.category);
+            return selectedCategories.includes(item.category);
         })
         let inventory = {}
         for (let i = 0; i < nrOfItems; i++) {
@@ -182,89 +179,89 @@ function StoreGenerator() {
         return a.name > b.name ? 1 : -1
     })
 
-    return <>
 
+    return <>
         <div className="main">
-            <div className={"left"}></div>
-            <div className={"center"}>
+
+            <div className={"top"}>
                 <h2>Shop Generator</h2>
                 <div>{selectedCategories.sort().join(", ")}</div>
                 <Button label="Generate Shop" onClick={() => generateShop()}/>
-                <br/>
-
-
-                <br/>
-
-                <TieredSelector items={equipmentCategories}
-                                selectedItems={selectedCategories}
-                                setSelectedItems={setSelectedCategories}/>
-
-                <br/>
-
-                Stock quantity: <Dropdown value={stockQuantity}
-                                          onChange={(e) => setStockQuantity(e.target.value)}
-                                          optionLabel="Shop Quantity"
-                                          options={stockQuantities} placeholder={"Shop Stock"}
-                                          className="w-full md:w-6rem"
-                                          checkmark={true}/>
-                <br/>
-                Allow Magic Items: <Checkbox onChange={e => setAllowMagicItems(e.checked)}
-                                             checked={allowMagicItems}></Checkbox><br/>
-                Limited quantity of items: <Checkbox onChange={e => setLimitedQuantiy(e.checked)}
-                                                     checked={limitedQuantity}></Checkbox>
-                <br/>
-                {allowedMIs.length}
-                <div className={magicItemClass}>
-                    <MultiSelect value={magicItemSources}
-                                 onChange={(e) => setMagicItemSources(e.value)}
-                                 options={sources}
-                                 maxSelectedLabels={sources.length}/>
-
-                    <Dropdown value={lowRarity}
-                              onChange={(e) => setLowRarity(e.target.value)}
-                              optionLabel="Low Rarity"
-                              options={allowedLowRarities} placeholder={"Test"}
-                              className="w-full md:w-6rem"
-                              checkmark={true}/>
-                    <Dropdown value={highRarity}
-                              onChange={(e) => setHighRarity(e.target.value)}
-                              optionLabel="High Rarity"
-                              options={allowedHighRarities} placeholder={"Test"}
-                              className="w-full md:w-6rem"
-                              checkmark={true}/>
-                    {magicItemSources}
-
-                </div>
-
-                <br/>
-                <table className="centeredTable">
-
-                    <tr>
-                        <th>Name</th>
-                        <th>Price</th>
-                        <th>Category</th>
-                        <th>Weight</th>
-                        {limitedQuantity && <th>Quantity</th>}
-                    </tr>
-                    {shopInventory.map(item => <>
-                        <tr>
-                            <td> {item.name}<br/></td>
-                            <td><FormattedPrice price={item.price}/> <br/></td>
-                            <td> {item.category}<br/></td>
-                            <td> {item.weight}<br/></td>
-                            {limitedQuantity && <td> {item.amount}<br/></td>}
-
-                        </tr>
-                    </>)}
-
-                </table>
-
-                <div><JSONTree data={categoryTree} /></div>
             </div>
+            <div className={"left"}></div>
+            <div className={"center"}>
+                <div className={"shopcontainer"}>
+                    <div className={"shoptop"}>
+                        Stock quantity: <Dropdown value={stockQuantity}
+                                                  onChange={(e) => setStockQuantity(e.target.value)}
+                                                  optionLabel="Shop Quantity"
+                                                  options={stockQuantities} placeholder={"Shop Stock"}
+                                                  className="w-full md:w-6rem"
+                                                  checkmark={true}/>
+                        <br/>
+                        Allow Magic Items: <Checkbox onChange={e => setAllowMagicItems(e.checked)}
+                                                     checked={allowMagicItems}></Checkbox><br/>
+                        Limited quantity of items: <Checkbox onChange={e => setLimitedQuantiy(e.checked)}
+                                                             checked={limitedQuantity}></Checkbox>
+                        <br/>
+                        {allowedMIs.length}
+                        <div className={magicItemClass}>
+                            <MultiSelect value={magicItemSources}
+                                         onChange={(e) => setMagicItemSources(e.value)}
+                                         options={sources}
+                                         maxSelectedLabels={sources.length}/>
 
+                            <Dropdown value={lowRarity}
+                                      onChange={(e) => setLowRarity(e.target.value)}
+                                      optionLabel="Low Rarity"
+                                      options={allowedLowRarities} placeholder={"Test"}
+                                      className="w-full md:w-6rem"
+                                      checkmark={true}/>
+                            <Dropdown value={highRarity}
+                                      onChange={(e) => setHighRarity(e.target.value)}
+                                      optionLabel="High Rarity"
+                                      options={allowedHighRarities} placeholder={"Test"}
+                                      className="w-full md:w-6rem"
+                                      checkmark={true}/>
+                            {magicItemSources}
 
+                        </div>
 
+                    </div>
+                    <div className={"shopleft"}>
+                        <NewTieredSelector onSelectionChange={setSelectedCategories} items={categoryTree || []}/>
+
+                    </div>
+                    <div className={"shopcenter"}>
+                        <table className="centeredTable">
+
+                            <tr>
+                                <th>Name</th>
+                                <th>Price</th>
+                                <th>Category</th>
+                                <th>Weight</th>
+                                {limitedQuantity && <th>Quantity</th>}
+                            </tr>
+                            {shopInventory.map(item => <>
+                                <tr>
+                                    <td> {item.name}<br/></td>
+                                    <td><FormattedPrice price={item.price}/> <br/></td>
+                                    <td> {item.category}<br/></td>
+                                    <td> {item.weight}<br/></td>
+                                    {limitedQuantity && <td> {item.amount}<br/></td>}
+
+                                </tr>
+                            </>)}
+
+                        </table>
+
+                        <div><JSONTree data={categoryTree}/></div>
+
+                    </div>
+                </div>
+            </div>
             <div className={"right"}></div>
+            <div className={"bottom"}></div>
         </div>
     </>
 }

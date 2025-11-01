@@ -1,12 +1,43 @@
 
-
 .main {
-    display:grid;
+    display: grid;
     grid-template-areas:
-      "left  center  right";
-    grid-template-columns:10% 80% 10%;
+      "top top top"
+      " left  center right"
+      " bottom bottom bottom ";
+    grid-template-columns:15% 70% 15%;
+    grid-template-rows: auto 1fr auto;
 }
 
+.shopcontainer {
+    display: grid;
+    grid-template-areas:
+    "shoptop shoptop"
+    "shopleft shopcenter";
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto 1fr;
+}
+
+.shoptop {
+    grid-area: shoptop;
+}
+.shopleft {
+    grid-area: shopleft;
+}
+.shopcenter {
+    grid-area: shopcenter;
+}
+
+.top {
+   grid-area: top;
+    text-align: center;
+    background-color: #697423;
+    padding: 10px;
+}
+.bottom {
+    grid-area: bottom;
+    background-color: #697423
+}
 .left {
     grid-area: left;
     background-color: lightgray;
@@ -24,8 +55,9 @@
 }
 
 .magicItemClass-show {
-    display:block;
+    display: block;
 }
+
 .magicItemClass-hide {
     display: none;
 }
